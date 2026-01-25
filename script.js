@@ -90,7 +90,26 @@ function displayStocks(stocks) {
     });
 }
 
+// Category filter button handlers
+document.querySelectorAll('[category]').forEach(button => {  
+    button.addEventListener('click', () => {
+        document.querySelectorAll('[category]').forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        stocksLoading(button.getAttribute('category')); 
+    });
+});
+
 // Load popular stocks on page load
 document.addEventListener('DOMContentLoaded', () => {
     stocksLoading('popular');
+});
+
+// Enter key search handler
+searchStock.addEventListener('keypress', (event) => {
+    if (event.key === 'Enter') {
+        const query = searchStock.value.trim().toUpperCase().replace(/ /g, ',');
+        if (query) {
+            stocksLoading('', query);
+        }
+    }
 });
