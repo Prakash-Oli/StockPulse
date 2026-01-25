@@ -1,16 +1,19 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>StockPulse â€“ Real-Time Stock Insights</title>
+    <title>StockPulse - Real-Time Stock Insights</title>
 </head>
+
 <body>
     <header>
-        <h1>StockPulse â€“ Real-Time Stock Insights</h1>
-        <p>Quickly check real-time quotes, sector performance, and volatility for your favorite stocks using StockData.org</p>
+        <h1>StockPulse - Real-Time Stock Insights</h1>
+        <p>Quickly check real-time quotes, sector performance, and volatility for your favorite stocks using
+            StockData.org</p>
         <p>Explore multiple sectors including Technology, Finance, Automotive, Space, and Energy</p>
     </header>
 
@@ -19,7 +22,7 @@
             <div class="stockGroup">
                 <input type="text" id="searchStock" placeholder="AAPL, TSLA, NVDA, TSMC, SVRGO, GOOGL..">
                 <button onclick="stocksLoading()"> Search Stocks Here </button>
-                <button id="themeToggle" title="Toggle dark/light mode">ðŸŒ™</button>
+                <button id="themeToggle" title="Toggle dark/light mode">Toggle Theme</button>
             </div>
             <div class="control-actions">
                 <button id="compareButton" class="compare-button">Compare Selected (0/2)</button>
@@ -32,7 +35,7 @@
                 <button class="filterButtonMotor" category="Motor"> Motor </button>
                 <button class="filterButtonSpace" category="Space"> Space </button>
                 <button class="filterButtonEnergy" category="Energy"> Energy </button>
-                <button class="filterButtonWatchlist" category="watchlist"> â­ Watchlist </button>
+                <button class="filterButtonWatchlist" category="watchlist"> Watchlist </button>
             </nav>
         </section>
         <section class="loading" id="loading" style="display: none;" aria-live="polite" aria-atomic="true">
@@ -47,7 +50,8 @@
 
     <section class="about-section">
         <h2>About StockPulse</h2>
-        <p>A real-time stock dashboard built to help retail investors quickly assess market movers, track favorites, and compare opportunities using StockData.org API.</p>
+        <p>A real-time stock dashboard built to help retail investors quickly assess market movers, track favorites, and
+            compare opportunities using StockData.org API.</p>
         <ul>
             <li>Real-time quotes + sector filtering</li>
             <li>Persistent watchlist with localStorage</li>
@@ -59,8 +63,10 @@
     </section>
 
     <footer>
-        <p>Powered by <a href="https://www.stockdata.org/documentation" target="_blank" rel="noopener noreferrer">StockData.org</a> â€“ Real-time market data API</p>
-        <p><a href="https://github.com" target="_blank" rel="noopener noreferrer">View on GitHub</a></p>
+        <p>Powered by <a href="https://www.stockdata.org/documentation" target="_blank"
+                rel="noopener noreferrer">StockData.org</a> - Real-time market data API</p>
+        <p><a href="https://github.com/Prakash-Oli/StockPulse" target="_blank" rel="noopener noreferrer">View on
+                GitHub</a></p>
     </footer>
 
     <!-- Modal for charts -->
@@ -80,4 +86,5 @@
     </div>
     <script src="script.js"></script>
 </body>
+
 </html>

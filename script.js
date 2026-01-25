@@ -1,8 +1,8 @@
-﻿// âš ï¸ For portfolio demo: Use environment variables or a demo key
+﻿// ⚠️ For portfolio demo: Use environment variables or a demo key
 // Real deployment: Set STOCKDATA_API_KEY in Vercel/Netlify environment vars
 // SECURITY: Never commit API keys to Git!
-const API_KEY = (typeof process !== 'undefined' && process.env && process.env.STOCKDATA_API_KEY) 
-    ? process.env.STOCKDATA_API_KEY 
+const API_KEY = (typeof process !== 'undefined' && process.env && process.env.STOCKDATA_API_KEY)
+    ? process.env.STOCKDATA_API_KEY
     : (window.STOCKDATA_API_KEY || 'demo-key-here');
 
 const BASE_URL = "https://api.stockdata.org/v1/data/quote";
@@ -107,7 +107,7 @@ function generateDemoIntradayData(ticker, periods = 20) {
     const basePrice = DEMO_STOCKS[ticker]?.price || 100;
     const data = [];
     const now = new Date();
-    
+
     for (let i = periods - 1; i >= 0; i--) {
         const time = new Date(now.getTime() - i * 60000); // 1 minute intervals
         const variation = (Math.random() - 0.5) * 2; // -1 to +1
@@ -130,7 +130,7 @@ function getDemoStocks(symbols) {
     const stocks = symbolArray
         .map(symbol => DEMO_STOCKS[symbol])
         .filter(stock => stock !== undefined);
-    
+
     return {
         data: stocks,
         message: stocks.length > 0 ? 'Success' : 'No demo data available for these symbols'
@@ -192,13 +192,13 @@ function initTheme() {
     const savedTheme = localStorage.getItem(THEME_KEY);
     const isDark = savedTheme === 'dark';
     document.body.classList.toggle('dark', isDark);
-    themeToggle.textContent = isDark ? 'â˜€ï¸' : 'ðŸŒ™';
+    themeToggle.textContent = isDark ? '☀️' : '🌙';
 }
 
 // Toggle theme
 function toggleTheme() {
     const isDark = document.body.classList.toggle('dark');
-    themeToggle.textContent = isDark ? 'â˜€ï¸' : 'ðŸŒ™';
+    themeToggle.textContent = isDark ? '☀️' : '🌙';
     localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
 }
 
@@ -231,38 +231,38 @@ function setCachedData(symbols, data) {
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     stocksLoading('popular');
-    
+
     // Theme toggle handler
     themeToggle.addEventListener('click', toggleTheme);
-    
+
     // Clear cache handler
     clearCacheButton.addEventListener('click', clearCache);
-    
+
     // Modal close handlers
     document.getElementById('closeModal').addEventListener('click', () => {
         chartModal.style.display = 'none';
     });
-    
+
     document.getElementById('closeCompareModal').addEventListener('click', () => {
         compareModal.style.display = 'none';
     });
-    
+
     // Close modals on overlay click
     chartModal.addEventListener('click', (e) => {
         if (e.target === chartModal) {
             chartModal.style.display = 'none';
         }
     });
-    
+
     compareModal.addEventListener('click', (e) => {
         if (e.target === compareModal) {
             compareModal.style.display = 'none';
         }
     });
-    
+
     // Compare button handler
     compareButton.addEventListener('click', openCompareModal);
-    
+
     // Initialize compare button state
     updateCompareButton();
 });
@@ -283,7 +283,7 @@ async function stocksLoading(category = 'popular', query = '', useCache = true) 
                 stocksContainer.innerHTML = `
                     <div class="stock-card" style="grid-column: 1/-1; text-align: center; padding: 2rem;">
                         <h3>No stocks in watchlist yet</h3>
-                        <p>Add stocks to your watchlist by clicking the "â­ Watchlist" button on any stock card.</p>
+                        <p>Add stocks to your watchlist by clicking the "⭐ Watchlist" button on any stock card.</p>
                     </div>
                 `;
                 showLoading(false);
@@ -308,9 +308,9 @@ async function stocksLoading(category = 'popular', query = '', useCache = true) 
         if (!data) {
             if (IS_DEMO_MODE) {
                 // Use demo data for portfolio showcase
-                console.log('ðŸ“Š Demo Mode: Using demo stock data');
+                console.log('📊 Demo Mode: Using demo stock data');
                 data = getDemoStocks(symbols);
-                
+
                 // Cache demo data
                 if (useCache && data.data && data.data.length > 0) {
                     setCachedData(symbols, data);
@@ -321,11 +321,11 @@ async function stocksLoading(category = 'popular', query = '', useCache = true) 
 
                 // Fetching data 
                 const response = await fetch(url);
-                
+
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}`);
                 }
-                
+
                 data = await response.json();
 
                 // Check for API error messages
@@ -377,12 +377,12 @@ function displayStocks(stocks, isCached = false) {
         card.style.animationDelay = `${index * 0.1}s`;
 
         const changeClass = stock.day_change < 0 ? 'negative' : 'positive';
-        const changeArrow = stock.day_change < 0 ? 'ðŸ“‰' : 'ðŸ“ˆ';
-        
+        const changeArrow = stock.day_change < 0 ? '📉' : '📈';
+
         // Calculate percentage change safely
         const changePercentValue = calculateChangePercent(stock.day_change, stock.previous_close_price);
         const changePercent = changePercentValue !== null ? changePercentValue.toFixed(2) : 'N/A';
-        
+
         // Check for high volatility (>= 5% absolute change)
         const isHighVolatility = changePercentValue !== null && Math.abs(changePercentValue) >= 5;
         if (isHighVolatility) {
@@ -391,11 +391,11 @@ function displayStocks(stocks, isCached = false) {
 
         // Check if stock is in watchlist
         const isInWatchlist = watchlist.includes(stock.ticker);
-        const watchlistButtonText = isInWatchlist ? 'â­ In Watchlist' : 'â­ Watchlist';
+        const watchlistButtonText = isInWatchlist ? '⭐ In Watchlist' : '⭐ Watchlist';
         const watchlistButtonClass = isInWatchlist ? 'watchlist-button in-watchlist' : 'watchlist-button';
 
         card.innerHTML = `
-            ${isCached ? '<span class="cached-badge">ðŸ“Š Cached data</span>' : ''}
+            ${isCached ? '<span class="cached-badge">📊 Cached data</span>' : ''}
             <input type="checkbox" class="compare-checkbox" data-ticker="${stock.ticker}" onchange="updateCompareButton()">
             <div class="stock-header">
                 <div class="stock-ticker">
@@ -416,11 +416,11 @@ function displayStocks(stocks, isCached = false) {
             </div>
             <button class="${watchlistButtonClass}" data-ticker="${stock.ticker}">${watchlistButtonText}</button>
         `;
-        
+
         // Add click handler for card (for historical charts)
         card.addEventListener('click', (e) => {
             // Don't trigger if clicking the watchlist button or checkbox
-            if (e.target.classList.contains('watchlist-button') || 
+            if (e.target.classList.contains('watchlist-button') ||
                 e.target.classList.contains('compare-checkbox') ||
                 e.target.type === 'checkbox') {
                 return;
@@ -443,19 +443,19 @@ function displayStocks(stocks, isCached = false) {
 function toggleWatchlist(ticker, buttonElement) {
     const watchlist = loadWatchlist();
     const index = watchlist.indexOf(ticker);
-    
+
     if (index > -1) {
         // Remove from watchlist
         watchlist.splice(index, 1);
-        buttonElement.textContent = 'â­ Watchlist';
+        buttonElement.textContent = '⭐ Watchlist';
         buttonElement.classList.remove('in-watchlist');
     } else {
         // Add to watchlist
         watchlist.push(ticker);
-        buttonElement.textContent = 'â­ In Watchlist';
+        buttonElement.textContent = '⭐ In Watchlist';
         buttonElement.classList.add('in-watchlist');
     }
-    
+
     saveWatchlist(watchlist);
 }
 
@@ -469,11 +469,11 @@ function showLoading(show) {
 
 
 // Added Category filter Buttons 
-document.querySelectorAll('[category]').forEach(button => {  
+document.querySelectorAll('[category]').forEach(button => {
     button.addEventListener('click', () => {
         document.querySelectorAll('[category]').forEach(button2 => button2.classList.remove('active'));
         button.classList.add('active');
-        stocksLoading(button.getAttribute('category')); 
+        stocksLoading(button.getAttribute('category'));
     });
 });
 
@@ -484,41 +484,41 @@ document.querySelectorAll('[category]').forEach(button => {
 async function fetchHistoricalData(ticker, stockData) {
     showLoading(true);
     const modalContent = document.getElementById('modalContent');
-    
+
     try {
         let chartData, labels;
-        
+
         if (IS_DEMO_MODE) {
             // Use demo intraday data
-            console.log('ðŸ“Š Demo Mode: Using demo chart data');
+            console.log('📊 Demo Mode: Using demo chart data');
             const demoData = generateDemoIntradayData(ticker, 20);
             chartData = demoData.map(d => d.close);
             labels = demoData.map(d => new Date(d.datetime).toLocaleTimeString());
         } else {
             const url = `${INTRADAY_URL}?symbols=${ticker}&interval=1min&outputsize=20&api_token=${API_KEY}`;
             const response = await fetch(url);
-            
+
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
-            
+
             const data = await response.json();
-            
+
             if (data.errors || data.message) {
                 throw new Error(data.errors ? JSON.stringify(data.errors) : data.message);
             }
-            
+
             if (!data.data || data.data.length === 0) {
                 throw new Error('No historical data available');
             }
-            
+
             // Prepare chart data
             chartData = data.data.map(d => d.close);
             labels = data.data.map(d => new Date(d.datetime).toLocaleTimeString());
         }
-        
+
         if (chartData && chartData.length > 0) {
-            
+
             // Display modal
             modalContent.innerHTML = `
                 <h2>${ticker} - ${stockData.name}</h2>
@@ -529,9 +529,9 @@ async function fetchHistoricalData(ticker, stockData) {
                     <canvas id="stockChart"></canvas>
                 </div>
             `;
-            
+
             chartModal.style.display = 'flex';
-            
+
             // Create chart
             const ctx = document.getElementById('stockChart').getContext('2d');
             new Chart(ctx, {
@@ -597,16 +597,16 @@ async function openCompareModal() {
         alert('Please select exactly 2 stocks to compare');
         return;
     }
-    
+
     const tickers = Array.from(checked).map(cb => cb.dataset.ticker);
     showLoading(true);
-    
+
     try {
         let stock1, stock2;
-        
+
         if (IS_DEMO_MODE) {
             // Use demo data
-            console.log('ðŸ“Š Demo Mode: Using demo comparison data');
+            console.log('📊 Demo Mode: Using demo comparison data');
             const demoData = getDemoStocks(tickers.join(','));
             if (demoData.data && demoData.data.length === 2) {
                 [stock1, stock2] = demoData.data;
@@ -616,30 +616,30 @@ async function openCompareModal() {
         } else {
             const url = `${BASE_URL}?symbols=${tickers.join(',')}&api_token=${API_KEY}`;
             const response = await fetch(url);
-            
+
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
-            
+
             const data = await response.json();
-            
+
             if (data.errors || data.message) {
                 throw new Error(data.errors ? JSON.stringify(data.errors) : data.message);
             }
-            
+
             if (!data.data || data.data.length !== 2) {
                 throw new Error('Failed to fetch comparison data');
             }
-            
+
             [stock1, stock2] = data.data;
         }
-        
+
         if (stock1 && stock2) {
             const changeClass1 = stock1.day_change < 0 ? 'negative' : 'positive';
             const changeClass2 = stock2.day_change < 0 ? 'negative' : 'positive';
             const changePercent1 = calculateChangePercent(stock1.day_change, stock1.previous_close_price);
             const changePercent2 = calculateChangePercent(stock2.day_change, stock2.previous_close_price);
-            
+
             document.getElementById('compareContent').innerHTML = `
                 <h2>Stock Comparison</h2>
                 <div class="compare-grid">
@@ -650,7 +650,7 @@ async function openCompareModal() {
                             $${stock1.price.toFixed(2)}
                         </div>
                         <div class="stock-change ${changeClass1}" style="margin: 0.5rem 0;">
-                            ${stock1.day_change < 0 ? 'ðŸ“‰' : 'ðŸ“ˆ'} ${stock1.day_change.toFixed(2)} 
+                            ${stock1.day_change < 0 ? '📉' : '📈'} ${stock1.day_change.toFixed(2)} 
                             (${changePercent1 !== null ? changePercent1.toFixed(2) : 'N/A'}%)
                         </div>
                         <div class="stats-grid" style="margin-top: 1rem;">
@@ -666,7 +666,7 @@ async function openCompareModal() {
                             $${stock2.price.toFixed(2)}
                         </div>
                         <div class="stock-change ${changeClass2}" style="margin: 0.5rem 0;">
-                            ${stock2.day_change < 0 ? 'ðŸ“‰' : 'ðŸ“ˆ'} ${stock2.day_change.toFixed(2)} 
+                            ${stock2.day_change < 0 ? '📉' : '📈'} ${stock2.day_change.toFixed(2)} 
                             (${changePercent2 !== null ? changePercent2.toFixed(2) : 'N/A'}%)
                         </div>
                         <div class="stats-grid" style="margin-top: 1rem;">
@@ -677,9 +677,9 @@ async function openCompareModal() {
                     </div>
                 </div>
             `;
-            
+
             compareModal.style.display = 'flex';
-            
+
             // Clear checkboxes
             checked.forEach(cb => cb.checked = false);
             updateCompareButton();
@@ -708,4 +708,3 @@ searchStock.addEventListener('keypress', (event) => {
         }
     }
 });
-
