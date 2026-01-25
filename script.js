@@ -6,4 +6,13 @@ const BASE_URL = "https://api.stockdata.org/v1/data/quote";
 const stocksContainer = document.getElementById('stocksContainer');
 const searchStock = document.getElementById('searchStock');
 
-console.log('StockPulse initialized');
+// Stock categories
+const stockGroup = {
+    popular: 'AAPL,TSLA,MSFT,GOOGL,AMZN',
+    Technology: 'AAPL,MSFT,GOOGL,TSLA',
+    Finance: 'JPM,GS,V,MA,BAC',
+    Motor: 'TM,F,GM',
+    Energy: 'XOM,CVX,SLB'
+};
+
+console.log('StockPulse initialized with stock groups');
