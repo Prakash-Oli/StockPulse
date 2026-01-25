@@ -11,6 +11,7 @@
     --text-secondary: #64748b;
     --accent: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     --border-color: #e5e7eb;
+    --card-shadow: rgba(0,0,0,0.1);
 }
 
 body {
@@ -35,7 +36,7 @@ header p { font-size: 1.1rem; opacity: 0.9; }
     background: var(--bg-secondary);
     margin: 1rem;
     border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    box-shadow: 0 10px 30px var(--card-shadow);
 }
 
 .stockGroup {
@@ -107,4 +108,27 @@ button:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(102, 12
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+.gridStock {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.stock-card {
+    background: var(--bg-secondary);
+    padding: 1.5rem;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px var(--card-shadow);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.stock-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
 }
