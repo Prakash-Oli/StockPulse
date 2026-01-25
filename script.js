@@ -22,6 +22,14 @@ function showLoading(show) {
     stocksContainer.style.opacity = show ? '0.5' : '1';
 }
 
+// Calculate percentage change safely
+function calculateChangePercent(dayChange, previousClose) {
+    if (!dayChange || !previousClose || previousClose === 0) {
+        return null;
+    }
+    return ((dayChange / previousClose) * 100);
+}
+
 // Main function to load stocks
 async function stocksLoading(category = 'popular', query = '') {
     showLoading(true);
@@ -50,13 +58,34 @@ async function stocksLoading(category = 'popular', query = '') {
     }
 }
 
-// Display stocks placeholder
+// Display stock cards on page
 function displayStocks(stocks) {
     stocksContainer.innerHTML = '';
-    stocks.forEach(stock => {
+
+    stocks.forEach((stock, index) => {
         const card = document.createElement('article');
         card.className = 'stock-card';
-        card.innerHTML = +""+<h3></h3><p>{stock.price}</p>+""+;
+        card.style.animationDelay = +""+${index * 0.1}s+""+;
+
+        const changeClass = stock.day_change < 0 ? 'negative' : 'positive';
+        const changeArrow = stock.day_change < 0 ? 'ðŸ“‰' : 'ðŸ“ˆ';
+        const changePercentValue = calculateChangePercent(stock.day_change, stock.previous_close_price);
+        const changePercent = changePercentValue !== null ? changePercentValue.toFixed(2) : 'N/A';
+
+        card.innerHTML = +""+
+            <div class="stock-header">
+                <div class="stock-ticker"></div>
+                <div class="stock-name"></div>
+            </div>
+            <div class="stock-price ">{stock.price.toFixed(2)}</div>
+            <div class="stock-change ">  (%)</div>
+            <div class="stats-grid">
+                <div class="stat"><strong>High</strong><br>{stock.day_high.toFixed(2)}</div>
+                <div class="stat"><strong>Low</strong><br>{stock.day_low.toFixed(2)}</div>
+                <div class="stat"><strong>Volume</strong><br>K</div>
+            </div>
+        +""+;
+
         stocksContainer.appendChild(card);
     });
 }
