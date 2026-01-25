@@ -12,8 +12,17 @@
         <p>Quickly check real-time quotes for your favorite stocks</p>
     </header>
     <main>
+        <section class="Control">
+            <div class="stockGroup">
+                <input type="text" id="searchStock" placeholder="AAPL, TSLA, NVDA...">
+                <button onclick="stocksLoading()">Search Stocks</button>
+            </div>
+        </section>
+        <section class="gridStock" id="stocksContainer">
+        </section>
     </main>
     <footer>
     </footer>
+    <script src="script.js"></script>
 </body>
 </html>
