@@ -100,8 +100,8 @@ Simply open `index.html` in your browser — no build step required.
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/Prakash-Oli/Assingment-03.git
-   cd Assingment-03
+   git clone https://github.com/Prakash-Oli/StockPulse.git
+   cd StockPulse
    ```
 
 2. **Open in browser**
@@ -143,7 +143,7 @@ To fetch **live market data**, obtain a free API key:
 ## 📁 Project Structure
 
 ```
-Assingment-03/
+StockPulse/
 ├── index.html      # Main HTML structure
 ├── style.css       # All styling (light/dark themes, animations)
 ├── script.js       # Application logic, API calls, DOM manipulation
