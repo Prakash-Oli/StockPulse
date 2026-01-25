@@ -17,6 +17,13 @@
                 <input type="text" id="searchStock" placeholder="AAPL, TSLA, NVDA...">
                 <button onclick="stocksLoading()">Search Stocks</button>
             </div>
+            <nav class="filterByCategories">
+                <button class="filterButtonAll" category="popular">All</button>
+                <button class="filterButtonTech" category="Technology">Technology</button>
+                <button class="filterButtonFinance" category="Finance">Finance</button>
+                <button class="filterButtonMotor" category="Motor">Motor</button>
+                <button class="filterButtonEnergy" category="Energy">Energy</button>
+            </nav>
         </section>
         <section class="gridStock" id="stocksContainer">
         </section>
