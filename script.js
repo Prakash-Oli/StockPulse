@@ -1,6 +1,4 @@
-﻿// ⚠️ For portfolio demo: Use environment variables or a demo key
-// Real deployment: Set STOCKDATA_API_KEY in Vercel/Netlify environment vars
-// SECURITY: Never commit API keys to Git!
+﻿
 const API_KEY = (typeof process !== 'undefined' && process.env && process.env.STOCKDATA_API_KEY)
     ? process.env.STOCKDATA_API_KEY
     : (window.STOCKDATA_API_KEY || 'demo-key-here');
