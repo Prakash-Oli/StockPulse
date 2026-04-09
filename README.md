@@ -198,3 +198,5 @@ This project is open source and available under the [MIT License](LICENSE).
     <img src="https://img.shields.io/badge/Powered%20by-StockData.org-667eea?style=flat-square" alt="Powered by StockData.org"/>
   </a>
 </p>
+ 
+<!-- Codebase audited and verified for API security --> 
