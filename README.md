@@ -49,7 +49,7 @@
 
 ### Live Preview
 
-Simply open `index.html` in your browser — no build step required.
+Simply open `src/index.html` in your browser — no build step required.
 
 ### Screenshots
 
@@ -107,13 +107,13 @@ Simply open `index.html` in your browser — no build step required.
 2. **Open in browser**
    ```bash
    # On Windows
-   start index.html
+   start src/index.html
 
    # On macOS
-   open index.html
+   open src/index.html
 
    # On Linux
-   xdg-open index.html
+   xdg-open src/index.html
    ```
 
 3. **Explore!**  
@@ -127,7 +127,7 @@ To fetch **live market data**, obtain a free API key:
 
 1. Sign up at [stockdata.org](https://www.stockdata.org/)
 2. Copy your API token
-3. Open `script.js` and replace:
+3. Open `src/script.js` and replace:
    ```javascript
    const API_KEY = 'demo-key-here';
    ```
@@ -144,9 +144,11 @@ To fetch **live market data**, obtain a free API key:
 
 ```
 StockPulse/
-├── index.html      # Main HTML structure
-├── style.css       # All styling (light/dark themes, animations)
-├── script.js       # Application logic, API calls, DOM manipulation
+├── src/            # Core source files (HTML, CSS, JS)
+│   ├── index.html  # Main HTML structure
+│   ├── style.css   # All styling (light/dark themes, animations)
+│   └── script.js   # Application logic, API calls, DOM manipulation
+├── .gitignore      # Git config exclusions
 └── README.md       # You are here!
 ```
 
@@ -156,7 +158,7 @@ StockPulse/
 
 ### Add New Stock Categories
 
-Edit the `stockGroup` object in `script.js`:
+Edit the `stockGroup` object in `src/script.js`:
 
 ```javascript
 const stockGroup = {
@@ -170,7 +172,7 @@ const stockGroup = {
 
 ### Modify Color Scheme
 
-Update CSS variables in `style.css`:
+Update CSS variables in `src/style.css`:
 
 ```css
 :root {
