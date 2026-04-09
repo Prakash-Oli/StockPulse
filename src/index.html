@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>StockPulse - Real-Time Stock Insights</title>
+</head>
+
+<body>
+    <header>
+        <h1>StockPulse - Real-Time Stock Insights</h1>
+        <p>Quickly check real-time quotes, sector performance, and volatility for your favorite stocks using
+            StockData.org</p>
+        <p>Explore multiple sectors including Technology, Finance, Automotive, Space, and Energy</p>
+    </header>
+
+    <main>
+        <section class="Control">
+            <div class="stockGroup">
+                <input type="text" id="searchStock" placeholder="AAPL, TSLA, NVDA, TSMC, SVRGO, GOOGL..">
+                <button onclick="stocksLoading()"> Search Stocks Here </button>
+                <button id="themeToggle" title="Toggle dark/light mode">Toggle Theme</button>
+            </div>
+            <div class="control-actions">
+                <button id="compareButton" class="compare-button">Compare Selected (0/2)</button>
+                <button id="clearCacheButton" class="clear-cache-button">Clear Cache</button>
+            </div>
+            <nav class="filterByCategories" role="navigation" aria-label="Stock category filters">
+                <button class="filterButtonAll" category="popular"> All </button>
+                <button class="filterButtonTech" category="Technology"> Technology </button>
+                <button class="filterButtonFinance" category="Finance"> Finance </button>
+                <button class="filterButtonMotor" category="Motor"> Motor </button>
+                <button class="filterButtonSpace" category="Space"> Space </button>
+                <button class="filterButtonEnergy" category="Energy"> Energy </button>
+                <button class="filterButtonWatchlist" category="watchlist"> Watchlist </button>
+            </nav>
+        </section>
+        <section class="loading" id="loading" style="display: none;" aria-live="polite" aria-atomic="true">
+            <div class="loader"></div>
+            <p> Displaying Real Time Stock Data </p>
+        </section>
+
+        <section class="gridStock" id="stocksContainer" role="region" aria-label="Stock cards">
+
+        </section>
+    </main>
+
+    <section class="about-section">
+        <h2>About StockPulse</h2>
+        <p>A real-time stock dashboard built to help retail investors quickly assess market movers, track favorites, and
+            compare opportunities using StockData.org API.</p>
+        <ul>
+            <li>Real-time quotes + sector filtering</li>
+            <li>Persistent watchlist with localStorage</li>
+            <li>Volatility alerts (>5% movers)</li>
+            <li>Intraday charts + side-by-side comparisons</li>
+            <li>Dark/light mode + caching for smooth UX</li>
+        </ul>
+        <p>Tech: Vanilla JS, Chart.js, REST API, localStorage, responsive CSS Grid.</p>
+    </section>
+
+    <footer>
+        <p>Powered by <a href="https://www.stockdata.org/documentation" target="_blank"
+                rel="noopener noreferrer">StockData.org</a> - Real-time market data API</p>
+        <p><a href="https://github.com/Prakash-Oli/StockPulse" target="_blank" rel="noopener noreferrer">View on
+                GitHub</a></p>
+    </footer>
+
+    <!-- Modal for charts -->
+    <div id="chartModal" class="modal-overlay" style="display: none;">
+        <div class="modal">
+            <button class="modal-close" id="closeModal">&times;</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal for comparison -->
+    <div id="compareModal" class="modal-overlay" style="display: none;">
+        <div class="modal compare-modal">
+            <button class="modal-close" id="closeCompareModal">&times;</button>
+            <div id="compareContent"></div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
