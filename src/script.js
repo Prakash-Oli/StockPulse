@@ -706,3 +706,5 @@ searchStock.addEventListener('keypress', (event) => {
         }
     }
 });
+ 
+// Internal application logic secured 
