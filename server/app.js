@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { createApiRouter } from './routes/api.js';
 import { TTLCache } from './services/cache.js';
 import { createStockService } from './services/stockService.js';
+import { createWorkspaceStore } from './services/workspaceStore.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../public');
@@ -25,6 +26,11 @@ export function createApp(overrides = {}) {
       cache,
       fetchFn: overrides.fetchFn
     });
+  const workspaceStore =
+    overrides.workspaceStore ||
+    createWorkspaceStore({
+      dataFile: cfg.dataFile
+    });
 
   const app = express();
   app.disable('x-powered-by');
@@ -40,7 +46,7 @@ export function createApp(overrides = {}) {
   app.use(express.json());
 
   // Mount REST API
-  app.use('/api', createApiRouter(stockService));
+  app.use('/api', createApiRouter(stockService, workspaceStore));
 
   // Serve static frontend assets
   app.use(
@@ -57,5 +63,5 @@ export function createApp(overrides = {}) {
 
   app.use(errorHandler);
 
-  return { app, config: cfg, stockService };
+  return { app, config: cfg, stockService, workspaceStore };
 }

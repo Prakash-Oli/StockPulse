@@ -3,7 +3,7 @@
  */
 async function requestJson(url, options = {}) {
   const response = await fetch(url, {
-    headers: { 'Accept': 'application/json', ...options.headers },
+    headers: { Accept: 'application/json', ...options.headers },
     ...options
   });
 
@@ -45,4 +45,44 @@ export function fetchIntradaySeries(ticker, range = '1D') {
 
 export function clearServerCache() {
   return requestJson('/api/cache/clear', { method: 'POST' });
+}
+
+export function fetchPortfolio() {
+  return requestJson('/api/portfolio');
+}
+
+export function saveHolding({ ticker, shares, avgCost }) {
+  return requestJson('/api/portfolio', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ticker, shares, avgCost })
+  });
+}
+
+export function deleteHolding(ticker) {
+  return requestJson(`/api/portfolio/${encodeURIComponent(ticker)}`, {
+    method: 'DELETE'
+  });
+}
+
+export function fetchAlerts() {
+  return requestJson('/api/alerts');
+}
+
+export function createAlert({ ticker, condition, targetPrice }) {
+  return requestJson('/api/alerts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ticker, condition, targetPrice })
+  });
+}
+
+export function evaluateAlerts() {
+  return requestJson('/api/alerts/evaluate', { method: 'POST' });
+}
+
+export function deleteAlert(id) {
+  return requestJson(`/api/alerts/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  });
 }

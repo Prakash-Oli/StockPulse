@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="StockPulse — Real-time stock market intelligence dashboard with sector filtering, sparklines, intraday charts, and side-by-side comparisons." />
+  <meta name="description" content="StockPulse — Real-time stock market intelligence dashboard with portfolio P&L tracking, price alerts, sparklines, intraday charts, and side-by-side comparisons." />
   <title>StockPulse — Real-Time Market Intelligence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,7 +31,7 @@
               <span id="modeBadgeText">DEMO MODE</span>
             </span>
           </div>
-          <p class="brand-subtitle">Real-time market intelligence &amp; watchlist workspace</p>
+          <p class="brand-subtitle">Real-time market intelligence, portfolio P&amp;L &amp; price alerts</p>
         </div>
       </div>
 
@@ -86,61 +86,189 @@
   </header>
 
   <main class="container main-content">
-    <!-- Market Summary Strip -->
-    <section class="summary-strip" aria-label="Market overview metrics">
-      <article class="summary-card">
-        <span class="summary-label">Tracked Assets</span>
-        <strong class="summary-value mono" id="metricCount">—</strong>
-        <span class="summary-sub" id="metricSource">Loading feed...</span>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">Breadth</span>
-        <strong class="summary-value mono" id="metricBreadth">—</strong>
-        <span class="summary-sub">Advancers vs. Decliners</span>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">Avg Session Move</span>
-        <strong class="summary-value mono" id="metricAvgMove">—</strong>
-        <span class="summary-sub">Equal-weighted average</span>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">Volatility Alerts</span>
-        <strong class="summary-value mono" id="metricVolatility">—</strong>
-        <span class="summary-sub">Moves &ge; 5.00%</span>
-      </article>
+    <!-- Primary Workspace Tabs -->
+    <nav class="workspace-tabs" role="tablist" aria-label="Workspace views">
+      <button type="button" class="workspace-tab active" data-view="market" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+        <span>Market</span>
+      </button>
+      <button type="button" class="workspace-tab" data-view="portfolio" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        <span>Portfolio</span>
+        <span id="navPortfolioBadge" class="tab-badge mono">$0</span>
+      </button>
+      <button type="button" class="workspace-tab" data-view="alerts" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span>Price Alerts</span>
+        <span id="navAlertsBadge" class="tab-badge mono">0</span>
+      </button>
+    </nav>
+
+    <!-- MARKET VIEW -->
+    <section id="marketView" class="workspace-view">
+      <section class="summary-strip" aria-label="Market overview metrics">
+        <article class="summary-card">
+          <span class="summary-label">Tracked Assets</span>
+          <strong class="summary-value mono" id="metricCount">—</strong>
+          <span class="summary-sub" id="metricSource">Loading feed...</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Breadth</span>
+          <strong class="summary-value mono" id="metricBreadth">—</strong>
+          <span class="summary-sub">Advancers vs. Decliners</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Avg Session Move</span>
+          <strong class="summary-value mono" id="metricAvgMove">—</strong>
+          <span class="summary-sub">Equal-weighted average</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Volatility Alerts</span>
+          <strong class="summary-value mono" id="metricVolatility">—</strong>
+          <span class="summary-sub">Moves &ge; 5.00%</span>
+        </article>
+      </section>
+
+      <section class="toolbar" aria-label="Sector filters and view options">
+        <nav id="sectorNav" class="sector-pills" role="navigation" aria-label="Stock sector filters"></nav>
+
+        <div class="toolbar-right">
+          <label class="sort-control" for="sortSelect">
+            <span class="sort-label">Sort</span>
+            <select id="sortSelect" aria-label="Sort stocks">
+              <option value="default">Featured</option>
+              <option value="gainers">Top Gainers</option>
+              <option value="losers">Top Losers</option>
+              <option value="volume">Highest Volume</option>
+              <option value="priceDesc">Price: High &rarr; Low</option>
+            </select>
+          </label>
+
+          <button type="button" id="compareBtn" class="btn btn-compare" disabled>
+            <span>Compare Selected</span>
+            <span class="compare-count mono" id="compareCount">0/2</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="loadingState" class="loading-banner" aria-live="polite" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Fetching market telemetry...</span>
+      </section>
+
+      <section id="stocksGrid" class="stocks-grid" role="region" aria-label="Stock quotes"></section>
     </section>
 
-    <!-- Filter & Compare Toolbar -->
-    <section class="toolbar" aria-label="Sector filters and view options">
-      <nav id="sectorNav" class="sector-pills" role="navigation" aria-label="Stock sector filters"></nav>
+    <!-- PORTFOLIO VIEW -->
+    <section id="portfolioView" class="workspace-view" hidden>
+      <section class="summary-strip" aria-label="Portfolio performance summary">
+        <article class="summary-card">
+          <span class="summary-label">Total Value</span>
+          <strong class="summary-value mono" id="portTotalValue">$0.00</strong>
+          <span class="summary-sub" id="portPositionsCount">0 positions held</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Cost Basis</span>
+          <strong class="summary-value mono" id="portTotalCost">$0.00</strong>
+          <span class="summary-sub">Invested capital</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Unrealized P&amp;L</span>
+          <strong class="summary-value mono" id="portTotalPnL">$0.00</strong>
+          <span class="summary-sub" id="portTotalPnLPct">0.00% return</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Today's P&amp;L</span>
+          <strong class="summary-value mono" id="portDayPnL">$0.00</strong>
+          <span class="summary-sub">Intraday change</span>
+        </article>
+      </section>
 
-      <div class="toolbar-right">
-        <label class="sort-control" for="sortSelect">
-          <span class="sort-label">Sort</span>
-          <select id="sortSelect" aria-label="Sort stocks">
-            <option value="default">Featured</option>
-            <option value="gainers">Top Gainers</option>
-            <option value="losers">Top Losers</option>
-            <option value="volume">Highest Volume</option>
-            <option value="priceDesc">Price: High &rarr; Low</option>
-          </select>
-        </label>
+      <div class="portfolio-layout">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Holdings</h2>
+              <p class="panel-sub">Add or update positions to track live market value &amp; unrealized P&amp;L</p>
+            </div>
+          </div>
 
-        <button type="button" id="compareBtn" class="btn btn-compare" disabled>
-          <span>Compare Selected</span>
-          <span class="compare-count mono" id="compareCount">0/2</span>
-        </button>
+          <form id="holdingForm" class="inline-form">
+            <div class="form-field">
+              <label for="holdingTicker">Ticker</label>
+              <input type="text" id="holdingTicker" placeholder="AAPL" maxlength="10" required />
+            </div>
+            <div class="form-field">
+              <label for="holdingShares">Shares</label>
+              <input type="number" id="holdingShares" placeholder="10" step="any" min="0.0001" required />
+            </div>
+            <div class="form-field">
+              <label for="holdingCost">Avg Cost ($)</label>
+              <input type="number" id="holdingCost" placeholder="195.00" step="0.01" min="0.01" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Position</button>
+          </form>
+
+          <div id="portfolioTableWrap" class="table-wrap"></div>
+        </section>
+
+        <aside class="panel-card allocation-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Allocation</h2>
+              <p class="panel-sub">Weight by current market value</p>
+            </div>
+          </div>
+          <div id="allocationChartWrap" class="allocation-chart-wrap">
+            <canvas id="allocationChartCanvas"></canvas>
+          </div>
+          <div id="allocationLegend" class="allocation-legend"></div>
+        </aside>
       </div>
     </section>
 
-    <!-- Loading Indicator -->
-    <section id="loadingState" class="loading-banner" aria-live="polite" hidden>
-      <div class="spinner" aria-hidden="true"></div>
-      <span>Fetching market telemetry...</span>
-    </section>
+    <!-- ALERTS VIEW -->
+    <section id="alertsView" class="workspace-view" hidden>
+      <section class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Price Alerts</h2>
+            <p class="panel-sub">Get notified automatically when stocks cross your target price levels</p>
+          </div>
+          <button type="button" id="evaluateAlertsBtn" class="btn btn-ghost">Check Alerts Now</button>
+        </div>
 
-    <!-- Stock Grid -->
-    <section id="stocksGrid" class="stocks-grid" role="region" aria-label="Stock quotes"></section>
+        <form id="alertForm" class="inline-form">
+          <div class="form-field">
+            <label for="alertTicker">Ticker</label>
+            <input type="text" id="alertTicker" placeholder="NVDA" maxlength="10" required />
+          </div>
+          <div class="form-field">
+            <label for="alertCondition">Condition</label>
+            <select id="alertCondition">
+              <option value="above">Price rises above (&ge;)</option>
+              <option value="below">Price drops below (&le;)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="alertTargetPrice">Target Price ($)</label>
+            <input type="number" id="alertTargetPrice" placeholder="140.00" step="0.01" min="0.01" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Create Alert</button>
+        </form>
+
+        <div id="alertsList" class="alerts-list"></div>
+      </section>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -170,6 +298,14 @@
     <div class="modal-panel modal-compare">
       <button type="button" id="closeCompareModal" class="modal-close" aria-label="Close comparison modal">&times;</button>
       <div id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Quick Action Modal (Holdings & Alerts from Stock Cards) -->
+  <div id="quickModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle" hidden>
+    <div class="modal-panel modal-quick">
+      <button type="button" id="closeQuickModal" class="modal-close" aria-label="Close modal">&times;</button>
+      <div id="quickModalBody"></div>
     </div>
   </div>
 

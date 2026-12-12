@@ -1,6 +1,11 @@
 import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 dotenv.config({ quiet: true });
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_DATA_FILE = path.resolve(__dirname, '../data/workspace.json');
 
 export const BASE_QUOTE_URL = 'https://api.stockdata.org/v1/data/quote';
 export const BASE_INTRADAY_URL = 'https://api.stockdata.org/v1/data/intraday';
@@ -25,13 +30,15 @@ export function getConfig(overrides = {}) {
   const apiKey = String(overrides.apiKey ?? process.env.STOCKDATA_API_KEY ?? 'demo-key-here').trim();
   const cacheTtlMs = Number(overrides.cacheTtlMs ?? process.env.CACHE_TTL_MS ?? 300_000);
   const nodeEnv = String(overrides.nodeEnv ?? process.env.NODE_ENV ?? 'development');
+  const dataFile = String(overrides.dataFile ?? process.env.STOCKPULSE_DATA_FILE ?? DEFAULT_DATA_FILE);
 
   return {
     port: Number.isFinite(port) && port > 0 ? port : 3000,
     apiKey,
     isDemoMode: isDemoApiKey(apiKey),
     cacheTtlMs: Number.isFinite(cacheTtlMs) && cacheTtlMs >= 0 ? cacheTtlMs : 300_000,
-    nodeEnv
+    nodeEnv,
+    dataFile
   };
 }
 

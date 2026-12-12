@@ -1,16 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { once } from 'node:events';
 import { createApp } from '../server/app.js';
 
 async function startTestServer() {
-  const { app } = createApp({ apiKey: 'demo-key-here' });
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'stockpulse-api-'));
+  const { app } = createApp({
+    apiKey: 'demo-key-here',
+    dataFile: path.join(tmpDir, 'workspace.json')
+  });
   const server = app.listen(0);
   await once(server, 'listening');
   const { port } = server.address();
   return {
     baseUrl: `http://127.0.0.1:${port}`,
-    close: () => new Promise((resolve) => server.close(resolve))
+    close: async () => {
+      await new Promise((resolve) => server.close(resolve));
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
   };
 }
 

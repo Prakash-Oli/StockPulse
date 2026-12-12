@@ -20,9 +20,11 @@
 ## ✨ Highlights
 
 - **Secure Node.js API Proxy** — Keeps `STOCKDATA_API_KEY` on the server (`server/services/stockService.js`), never exposing credentials to browser code.
+- **Portfolio Tracker & P&L** — Track share holdings, average cost basis, live market value, unrealized & daily P&L, and interactive Chart.js allocation breakdown persisted on the server.
+- **Price Alerts Engine** — Set target price alerts (`above` / `below`), automatically evaluated on quote refreshes with instant toast notifications and triggered status badges.
 - **Built-In Demo Mode** — Runs out of the box with 32 curated stocks across 6 sectors (*Technology, Finance, Automotive, Space & Aero, Energy, Healthcare*) and deterministic intraday OHLCV series.
 - **Server-Side TTL Caching** — In-memory `TTLCache` (5-minute default) reduces upstream API calls and tracks hit/miss telemetry.
-- **Refined Financial UI** — Clean slate & midnight obsidian themes, tabular numerals, inline SVG sparklines, day-range progress meters, live search suggestions (`/` shortcut), Chart.js timeframe modals (`1D / 1W / 1M`), side-by-side stock comparison, and non-blocking toast notifications.
+- **Refined Financial UI** — Clean slate & midnight obsidian themes, tabular numerals, inline SVG sparklines, day-range progress meters, live search suggestions (`/` shortcut), Chart.js timeframe modals (`1D / 1W / 1M`), and side-by-side stock comparisons.
 - **Zero-Dependency Test Suite** — Fast unit and HTTP integration tests powered by Node's native `node:test` runner.
 
 ---
@@ -76,6 +78,13 @@ npm run dev
 | `GET` | `/api/stocks/search?q=apple` | Search stocks by ticker, company name, or sector |
 | `GET` | `/api/stocks/:ticker/intraday?range=1D` | OHLCV time series for `1D`, `1W`, or `1M` |
 | `POST` | `/api/cache/clear` | Clear server-side response cache |
+| `GET` | `/api/portfolio` | Portfolio positions, allocations, and P&L summary |
+| `POST` | `/api/portfolio` | Add or update a holding (`{ ticker, shares, avgCost }`) |
+| `DELETE` | `/api/portfolio/:ticker` | Remove a holding from portfolio |
+| `GET` | `/api/alerts` | List and evaluate price alerts |
+| `POST` | `/api/alerts` | Create a price alert (`{ ticker, condition, targetPrice }`) |
+| `POST` | `/api/alerts/evaluate` | Re-evaluate all alerts against current quotes |
+| `DELETE` | `/api/alerts/:id` | Delete a price alert |
 
 ---
 

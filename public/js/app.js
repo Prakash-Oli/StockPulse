@@ -1,14 +1,27 @@
 import {
   clearServerCache,
+  createAlert,
+  deleteAlert,
+  deleteHolding,
+  evaluateAlerts,
+  fetchAlerts,
   fetchIntradaySeries,
+  fetchPortfolio,
   fetchQuotes,
   fetchSectors,
+  saveHolding,
   searchStocksApi
 } from './api.js';
-import { buildSparklineSvg, destroyActiveChart, renderDetailChart } from './charts.js';
+import {
+  buildSparklineSvg,
+  destroyActiveChart,
+  renderAllocationChart,
+  renderDetailChart
+} from './charts.js';
 import { getSavedTheme, getWatchlist, saveTheme, saveWatchlist } from './storage.js';
 
 const state = {
+  activeView: 'market',
   sectors: [],
   activeCategory: 'popular',
   activeQuery: '',
@@ -17,6 +30,8 @@ const state = {
   meta: null,
   selectedForCompare: new Set(),
   watchlist: getWatchlist(),
+  portfolio: { positions: [], summary: { positionsCount: 0, totalValue: 0, totalCost: 0, totalPnL: 0, totalPnLPercent: 0, totalDayPnL: 0 } },
+  alerts: [],
   activeChartTicker: null,
   activeChartRange: '1D'
 };
@@ -32,6 +47,12 @@ const el = {
   themeToggleBtn: document.getElementById('themeToggleBtn'),
   themeIconSun: document.getElementById('themeIconSun'),
   themeIconMoon: document.getElementById('themeIconMoon'),
+  workspaceTabs: document.querySelectorAll('.workspace-tab'),
+  navPortfolioBadge: document.getElementById('navPortfolioBadge'),
+  navAlertsBadge: document.getElementById('navAlertsBadge'),
+  marketView: document.getElementById('marketView'),
+  portfolioView: document.getElementById('portfolioView'),
+  alertsView: document.getElementById('alertsView'),
   sectorNav: document.getElementById('sectorNav'),
   sortSelect: document.getElementById('sortSelect'),
   compareBtn: document.getElementById('compareBtn'),
@@ -43,12 +64,34 @@ const el = {
   metricBreadth: document.getElementById('metricBreadth'),
   metricAvgMove: document.getElementById('metricAvgMove'),
   metricVolatility: document.getElementById('metricVolatility'),
+  portTotalValue: document.getElementById('portTotalValue'),
+  portPositionsCount: document.getElementById('portPositionsCount'),
+  portTotalCost: document.getElementById('portTotalCost'),
+  portTotalPnL: document.getElementById('portTotalPnL'),
+  portTotalPnLPct: document.getElementById('portTotalPnLPct'),
+  portDayPnL: document.getElementById('portDayPnL'),
+  holdingForm: document.getElementById('holdingForm'),
+  holdingTicker: document.getElementById('holdingTicker'),
+  holdingShares: document.getElementById('holdingShares'),
+  holdingCost: document.getElementById('holdingCost'),
+  portfolioTableWrap: document.getElementById('portfolioTableWrap'),
+  allocationChartCanvas: document.getElementById('allocationChartCanvas'),
+  allocationLegend: document.getElementById('allocationLegend'),
+  alertForm: document.getElementById('alertForm'),
+  alertTicker: document.getElementById('alertTicker'),
+  alertCondition: document.getElementById('alertCondition'),
+  alertTargetPrice: document.getElementById('alertTargetPrice'),
+  evaluateAlertsBtn: document.getElementById('evaluateAlertsBtn'),
+  alertsList: document.getElementById('alertsList'),
   chartModal: document.getElementById('chartModal'),
   chartModalBody: document.getElementById('chartModalBody'),
   closeChartModal: document.getElementById('closeChartModal'),
   compareModal: document.getElementById('compareModal'),
   compareModalBody: document.getElementById('compareModalBody'),
   closeCompareModal: document.getElementById('closeCompareModal'),
+  quickModal: document.getElementById('quickModal'),
+  quickModalBody: document.getElementById('quickModalBody'),
+  closeQuickModal: document.getElementById('closeQuickModal'),
   toastContainer: document.getElementById('toastContainer')
 };
 
@@ -59,6 +102,25 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function formatCurrency(val) {
+  const num = Number(val || 0);
+  const abs = Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return num < 0 ? `-$${abs}` : `$${abs}`;
+}
+
+function formatSignedCurrency(val) {
+  const num = Number(val || 0);
+  const abs = Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${num >= 0 ? '+' : '-'}$${abs}`;
+}
+
+function formatCompactMoney(val) {
+  const num = Number(val || 0);
+  if (num >= 1_000_000) return `$${(num / 1_000_000).toFixed(2)}M`;
+  if (num >= 1_000) return `$${(num / 1_000).toFixed(1)}K`;
+  return `$${num.toFixed(0)}`;
 }
 
 function formatVolume(volume) {
@@ -75,7 +137,7 @@ function showToast(message) {
   el.toastContainer.appendChild(toast);
   setTimeout(() => {
     toast.remove();
-  }, 2800);
+  }, 3200);
 }
 
 function applyTheme(theme) {
@@ -93,6 +155,28 @@ function toggleTheme() {
   if (state.activeChartTicker && !el.chartModal.hidden) {
     loadAndRenderChartModal(state.activeChartTicker, state.activeChartRange);
   }
+  if (state.activeView === 'portfolio') {
+    renderPortfolioView();
+  }
+}
+
+function switchView(viewName) {
+  state.activeView = viewName;
+  el.workspaceTabs.forEach((tab) => {
+    const active = tab.dataset.view === viewName;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+
+  el.marketView.hidden = viewName !== 'market';
+  el.portfolioView.hidden = viewName !== 'portfolio';
+  el.alertsView.hidden = viewName !== 'alerts';
+
+  if (viewName === 'portfolio') {
+    loadPortfolio();
+  } else if (viewName === 'alerts') {
+    loadAlerts();
+  }
 }
 
 function setLoading(isLoading) {
@@ -105,6 +189,14 @@ function updateModeBadge(meta) {
   const isLive = meta.mode === 'live';
   el.modeBadge.className = `status-pill ${isLive ? 'status-live' : 'status-demo'}`;
   el.modeBadgeText.textContent = isLive ? 'LIVE FEED' : 'DEMO MODE';
+}
+
+function updateNavBadges() {
+  el.navPortfolioBadge.textContent = formatCompactMoney(state.portfolio.summary.totalValue);
+  const triggeredCount = state.alerts.filter((a) => a.triggered).length;
+  const activeCount = state.alerts.length;
+  el.navAlertsBadge.textContent = triggeredCount > 0 ? `${triggeredCount} hit` : String(activeCount);
+  el.navAlertsBadge.classList.toggle('has-triggered', triggeredCount > 0);
 }
 
 function updateCompareUI() {
@@ -217,6 +309,14 @@ function renderStocksGrid() {
     return;
   }
 
+  const heldTickers = new Set(state.portfolio.positions.map((p) => p.ticker));
+  const alertsByTicker = new Map();
+  state.alerts.forEach((a) => {
+    const arr = alertsByTicker.get(a.ticker) || [];
+    arr.push(a);
+    alertsByTicker.set(a.ticker, arr);
+  });
+
   el.stocksGrid.innerHTML = '';
 
   sorted.forEach((stock, idx) => {
@@ -226,6 +326,10 @@ function renderStocksGrid() {
     const pctText = stock.change_percent !== null ? `${sign}${stock.change_percent.toFixed(2)}%` : 'N/A';
     const inWatchlist = state.watchlist.includes(stock.ticker);
     const inCompare = state.selectedForCompare.has(stock.ticker);
+    const isHeld = heldTickers.has(stock.ticker);
+    const tickerAlerts = alertsByTicker.get(stock.ticker) || [];
+    const hasAlert = tickerAlerts.length > 0;
+    const hasTriggeredAlert = tickerAlerts.some((a) => a.triggered);
 
     const rangeSpan = stock.day_high - stock.day_low;
     const rangePct =
@@ -247,6 +351,30 @@ function renderStocksGrid() {
           ${state.meta?.cached ? '<span class="tag tag-cached">Cached</span>' : ''}
         </div>
         <div class="card-actions">
+          <button
+            type="button"
+            class="icon-toggle ${isHeld ? 'active-holding' : ''}"
+            data-action="holding"
+            data-ticker="${escapeHtml(stock.ticker)}"
+            title="${isHeld ? 'Update portfolio position' : 'Add to portfolio'}"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-toggle ${hasTriggeredAlert ? 'alert-triggered' : hasAlert ? 'active-alert' : ''}"
+            data-action="alert"
+            data-ticker="${escapeHtml(stock.ticker)}"
+            title="${hasAlert ? `${tickerAlerts.length} price alert(s) active` : 'Set price alert'}"
+          >
+            <svg viewBox="0 0 24 24" fill="${hasAlert ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </button>
           <button
             type="button"
             class="icon-toggle ${inCompare ? 'active-compare' : ''}"
@@ -324,11 +452,11 @@ function renderStocksGrid() {
       if (actionBtn) {
         event.stopPropagation();
         const ticker = actionBtn.dataset.ticker;
-        if (actionBtn.dataset.action === 'watchlist') {
-          toggleWatchlist(ticker);
-        } else if (actionBtn.dataset.action === 'compare') {
-          toggleCompare(ticker);
-        }
+        const action = actionBtn.dataset.action;
+        if (action === 'watchlist') toggleWatchlist(ticker);
+        else if (action === 'compare') toggleCompare(ticker);
+        else if (action === 'holding') openQuickHoldingModal(stock);
+        else if (action === 'alert') openQuickAlertModal(stock);
         return;
       }
       openChartModal(stock.ticker);
@@ -399,6 +527,7 @@ async function loadStocks({ category = state.activeCategory, symbols = state.act
     state.meta = result.meta;
     updateModeBadge(result.meta);
     renderStocksGrid();
+    await checkTriggeredAlerts(true);
   } catch (error) {
     el.stocksGrid.innerHTML = `
       <div class="empty-state">
@@ -413,6 +542,313 @@ async function loadStocks({ category = state.activeCategory, symbols = state.act
   } finally {
     setLoading(false);
   }
+}
+
+// Portfolio Tracker
+async function loadPortfolio() {
+  try {
+    const report = await fetchPortfolio();
+    state.portfolio = report;
+    updateNavBadges();
+    renderPortfolioView();
+    if (state.activeView === 'market') {
+      renderStocksGrid();
+    }
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+function renderPortfolioView() {
+  const { positions, summary } = state.portfolio;
+
+  el.portTotalValue.textContent = formatCurrency(summary.totalValue);
+  el.portPositionsCount.textContent = `${summary.positionsCount} position${summary.positionsCount === 1 ? '' : 's'} held`;
+  el.portTotalCost.textContent = formatCurrency(summary.totalCost);
+
+  el.portTotalPnL.textContent = formatSignedCurrency(summary.totalPnL);
+  el.portTotalPnL.className = `summary-value mono ${summary.totalPnL >= 0 ? 'is-gain' : 'is-loss'}`;
+  el.portTotalPnLPct.textContent = `${summary.totalPnLPercent >= 0 ? '+' : ''}${summary.totalPnLPercent.toFixed(2)}% return`;
+
+  el.portDayPnL.textContent = formatSignedCurrency(summary.totalDayPnL);
+  el.portDayPnL.className = `summary-value mono ${summary.totalDayPnL >= 0 ? 'is-gain' : 'is-loss'}`;
+
+  if (positions.length === 0) {
+    el.portfolioTableWrap.innerHTML = `
+      <div class="empty-state" style="margin: 0.5rem auto;">
+        <h3>No holdings yet</h3>
+        <p>Add a position above or click the portfolio icon on any stock card to start tracking your P&amp;L.</p>
+      </div>
+    `;
+    el.allocationLegend.innerHTML = '';
+    const ctx = el.allocationChartCanvas.getContext('2d');
+    ctx.clearRect(0, 0, el.allocationChartCanvas.width, el.allocationChartCanvas.height);
+    return;
+  }
+
+  el.portfolioTableWrap.innerHTML = `
+    <table class="portfolio-table">
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Shares</th>
+          <th>Avg Cost</th>
+          <th>Price</th>
+          <th>Value</th>
+          <th>Unrealized P&amp;L</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${positions
+          .map((pos) => {
+            const isGain = pos.unrealizedPnL >= 0;
+            const sign = isGain ? '+' : '';
+            return `
+              <tr>
+                <td>
+                  <div class="mono" style="font-weight:700;">${escapeHtml(pos.ticker)}</div>
+                  <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(pos.name)}</div>
+                </td>
+                <td class="mono">${pos.shares}</td>
+                <td class="mono">$${pos.avgCost.toFixed(2)}</td>
+                <td class="mono">$${pos.currentPrice.toFixed(2)}</td>
+                <td class="mono" style="font-weight:600;">${formatCurrency(pos.marketValue)}</td>
+                <td class="mono ${isGain ? 'is-gain' : 'is-loss'}" style="font-weight:600;">
+                  ${formatSignedCurrency(pos.unrealizedPnL)} (${sign}${pos.unrealizedPnLPercent.toFixed(2)}%)
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" class="btn btn-ghost btn-xs" data-edit-holding="${escapeHtml(pos.ticker)}">Edit</button>
+                    <button type="button" class="btn btn-ghost btn-xs" data-remove-holding="${escapeHtml(pos.ticker)}">Remove</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('')}
+      </tbody>
+    </table>
+  `;
+
+  el.portfolioTableWrap.querySelectorAll('[data-edit-holding]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pos = positions.find((p) => p.ticker === btn.dataset.editHolding);
+      if (!pos) return;
+      el.holdingTicker.value = pos.ticker;
+      el.holdingShares.value = pos.shares;
+      el.holdingCost.value = pos.avgCost;
+      el.holdingShares.focus();
+    });
+  });
+
+  el.portfolioTableWrap.querySelectorAll('[data-remove-holding]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const ticker = btn.dataset.removeHolding;
+      try {
+        const report = await deleteHolding(ticker);
+        state.portfolio = report;
+        updateNavBadges();
+        renderPortfolioView();
+        showToast(`Removed ${ticker} from portfolio`);
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+  });
+
+  const legendItems = renderAllocationChart(el.allocationChartCanvas, positions);
+  el.allocationLegend.innerHTML = legendItems
+    .map(
+      (item) => `
+      <div class="legend-row">
+        <span class="legend-left">
+          <span class="legend-swatch" style="background:${item.color}"></span>
+          <span class="mono" style="font-weight:600;">${escapeHtml(item.ticker)}</span>
+        </span>
+        <span class="mono" style="color:var(--text-secondary);">${item.allocationPercent.toFixed(1)}%</span>
+      </div>
+    `
+    )
+    .join('');
+}
+
+// Price Alerts
+async function loadAlerts() {
+  try {
+    const res = await fetchAlerts();
+    state.alerts = res.alerts || [];
+    updateNavBadges();
+    renderAlertsView();
+    if (state.activeView === 'market') {
+      renderStocksGrid();
+    }
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+async function checkTriggeredAlerts(silent = false) {
+  try {
+    const res = await evaluateAlerts();
+    state.alerts = res.alerts || [];
+    updateNavBadges();
+
+    if (res.newlyTriggered && res.newlyTriggered.length > 0) {
+      res.newlyTriggered.forEach((a) => {
+        showToast(`Alert triggered: ${a.ticker} hit $${a.triggeredPrice.toFixed(2)} (target ${a.condition === 'above' ? '>=' : '<='} $${a.targetPrice.toFixed(2)})`);
+      });
+    } else if (!silent) {
+      showToast('All price alerts evaluated');
+    }
+
+    if (state.activeView === 'alerts') {
+      renderAlertsView();
+    } else if (state.activeView === 'market') {
+      renderStocksGrid();
+    }
+  } catch (error) {
+    if (!silent) showToast(error.message);
+  }
+}
+
+function renderAlertsView() {
+  if (state.alerts.length === 0) {
+    el.alertsList.innerHTML = `
+      <div class="empty-state" style="margin: 0.5rem auto;">
+        <h3>No price alerts configured</h3>
+        <p>Create a target price alert above or click the bell icon on any stock card.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.alertsList.innerHTML = state.alerts
+    .map((alert) => {
+      const symbolDir = alert.condition === 'above' ? '&ge;' : '&le;';
+      const distText =
+        alert.distancePercent !== null
+          ? `${alert.distancePercent >= 0 ? '+' : ''}${alert.distancePercent.toFixed(2)}% from current`
+          : 'Current price unavailable';
+      return `
+        <article class="alert-card ${alert.triggered ? 'is-triggered' : ''}">
+          <div class="alert-card-top">
+            <div>
+              <span class="mono" style="font-weight:700; font-size:1.05rem;">${escapeHtml(alert.ticker)}</span>
+              <span style="font-size:0.8rem; color:var(--text-muted); margin-left:0.35rem;">${escapeHtml(alert.name || '')}</span>
+            </div>
+            <span class="alert-status-pill ${alert.triggered ? 'alert-triggered-badge' : 'alert-watching'}">
+              ${alert.triggered ? 'TRIGGERED' : 'WATCHING'}
+            </span>
+          </div>
+          <div class="alert-target-row">
+            <span style="font-size:0.88rem; color:var(--text-secondary);">
+              Target ${symbolDir} <strong class="mono" style="color:var(--text-primary);">$${alert.targetPrice.toFixed(2)}</strong>
+            </span>
+            <span class="mono" style="font-size:0.82rem; color:var(--text-muted);">
+              ${alert.currentPrice !== null ? `Now $${alert.currentPrice.toFixed(2)}` : ''}
+            </span>
+          </div>
+          <div class="alert-card-top" style="font-size:0.78rem; color:var(--text-muted);">
+            <span>${alert.triggered && alert.triggeredPrice ? `Hit at $${alert.triggeredPrice.toFixed(2)}` : distText}</span>
+            <button type="button" class="btn btn-ghost btn-xs" data-delete-alert="${escapeHtml(alert.id)}">Delete</button>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  el.alertsList.querySelectorAll('[data-delete-alert]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        const res = await deleteAlert(btn.dataset.deleteAlert);
+        state.alerts = res.alerts || [];
+        updateNavBadges();
+        renderAlertsView();
+        showToast('Alert deleted');
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+  });
+}
+
+function openQuickHoldingModal(stock) {
+  const existing = state.portfolio.positions.find((p) => p.ticker === stock.ticker);
+  el.quickModal.hidden = false;
+  el.quickModalBody.innerHTML = `
+    <h2 id="quickModalTitle">${existing ? 'Update' : 'Add'} ${escapeHtml(stock.ticker)} Position</h2>
+    <p class="panel-sub">${escapeHtml(stock.name)} &bull; Current price <strong class="mono">$${stock.price.toFixed(2)}</strong></p>
+    <form id="quickHoldingForm" class="stack-form">
+      <div class="form-field">
+        <label for="qhShares">Shares</label>
+        <input type="number" id="qhShares" value="${existing ? existing.shares : 10}" step="any" min="0.0001" required />
+      </div>
+      <div class="form-field">
+        <label for="qhCost">Average Buy Price ($)</label>
+        <input type="number" id="qhCost" value="${existing ? existing.avgCost : stock.price.toFixed(2)}" step="0.01" min="0.01" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Save to Portfolio</button>
+    </form>
+  `;
+
+  document.getElementById('quickHoldingForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const shares = Number(document.getElementById('qhShares').value);
+    const avgCost = Number(document.getElementById('qhCost').value);
+    try {
+      const report = await saveHolding({ ticker: stock.ticker, shares, avgCost });
+      state.portfolio = report;
+      updateNavBadges();
+      renderStocksGrid();
+      el.quickModal.hidden = true;
+      showToast(`Saved ${shares} shares of ${stock.ticker}`);
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+}
+
+function openQuickAlertModal(stock) {
+  const suggestedAbove = (stock.price * 1.03).toFixed(2);
+  el.quickModal.hidden = false;
+  el.quickModalBody.innerHTML = `
+    <h2 id="quickModalTitle">Set Alert for ${escapeHtml(stock.ticker)}</h2>
+    <p class="panel-sub">${escapeHtml(stock.name)} &bull; Current price <strong class="mono">$${stock.price.toFixed(2)}</strong></p>
+    <form id="quickAlertForm" class="stack-form">
+      <div class="form-field">
+        <label for="qaCondition">Condition</label>
+        <select id="qaCondition">
+          <option value="above">Price rises above (&ge;)</option>
+          <option value="below">Price drops below (&le;)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="qaTarget">Target Price ($)</label>
+        <input type="number" id="qaTarget" value="${suggestedAbove}" step="0.01" min="0.01" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Create Price Alert</button>
+    </form>
+  `;
+
+  document.getElementById('quickAlertForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const condition = document.getElementById('qaCondition').value;
+    const targetPrice = Number(document.getElementById('qaTarget').value);
+    try {
+      const res = await createAlert({ ticker: stock.ticker, condition, targetPrice });
+      state.alerts = res.alerts || [];
+      updateNavBadges();
+      renderStocksGrid();
+      el.quickModal.hidden = true;
+      showToast(`Alert set for ${stock.ticker} ${condition} $${targetPrice.toFixed(2)}`);
+      if (res.newlyTriggered?.length) {
+        await checkTriggeredAlerts(true);
+      }
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
 }
 
 async function openChartModal(ticker) {
@@ -580,6 +1016,7 @@ function bindSearch() {
   const submitSearch = () => {
     const raw = el.searchInput.value.trim();
     el.searchDropdown.hidden = true;
+    switchView('market');
     if (!raw) {
       loadStocks({ category: 'popular', symbols: '' });
       return;
@@ -631,6 +1068,7 @@ function bindSearch() {
             const ticker = itemBtn.dataset.ticker;
             el.searchInput.value = ticker;
             el.searchDropdown.hidden = true;
+            switchView('market');
             loadStocks({ category: 'custom', symbols: ticker });
           });
         });
@@ -655,6 +1093,9 @@ function closeModals() {
   if (!el.compareModal.hidden) {
     el.compareModal.hidden = true;
   }
+  if (!el.quickModal.hidden) {
+    el.quickModal.hidden = true;
+  }
 }
 
 async function init() {
@@ -662,10 +1103,21 @@ async function init() {
   updateCompareUI();
   bindSearch();
 
+  el.workspaceTabs.forEach((tab) => {
+    tab.addEventListener('click', () => switchView(tab.dataset.view));
+  });
+
   el.themeToggleBtn.addEventListener('click', toggleTheme);
   el.refreshBtn.addEventListener('click', () => {
-    loadStocks({ refresh: true });
-    showToast('Quotes refreshed');
+    if (state.activeView === 'portfolio') {
+      loadPortfolio();
+      showToast('Portfolio refreshed');
+    } else if (state.activeView === 'alerts') {
+      checkTriggeredAlerts(false);
+    } else {
+      loadStocks({ refresh: true });
+      showToast('Quotes refreshed');
+    }
   });
   el.clearCacheBtn.addEventListener('click', async () => {
     try {
@@ -682,15 +1134,54 @@ async function init() {
   el.compareBtn.addEventListener('click', openCompareModal);
   el.closeChartModal.addEventListener('click', closeModals);
   el.closeCompareModal.addEventListener('click', closeModals);
-  el.chartModal.addEventListener('click', (e) => {
-    if (e.target === el.chartModal) closeModals();
-  });
-  el.compareModal.addEventListener('click', (e) => {
-    if (e.target === el.compareModal) closeModals();
+  el.closeQuickModal.addEventListener('click', closeModals);
+  [el.chartModal, el.compareModal, el.quickModal].forEach((modal) => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModals();
+    });
   });
 
+  el.holdingForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ticker = el.holdingTicker.value.trim().toUpperCase();
+    const shares = Number(el.holdingShares.value);
+    const avgCost = Number(el.holdingCost.value);
+    try {
+      const report = await saveHolding({ ticker, shares, avgCost });
+      state.portfolio = report;
+      updateNavBadges();
+      renderPortfolioView();
+      el.holdingForm.reset();
+      showToast(`Saved ${shares} shares of ${ticker}`);
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+
+  el.alertForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ticker = el.alertTicker.value.trim().toUpperCase();
+    const condition = el.alertCondition.value;
+    const targetPrice = Number(el.alertTargetPrice.value);
+    try {
+      const res = await createAlert({ ticker, condition, targetPrice });
+      state.alerts = res.alerts || [];
+      updateNavBadges();
+      renderAlertsView();
+      el.alertForm.reset();
+      showToast(`Alert created for ${ticker} ${condition} $${targetPrice.toFixed(2)}`);
+      if (res.newlyTriggered?.length) {
+        await checkTriggeredAlerts(true);
+      }
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+
+  el.evaluateAlertsBtn.addEventListener('click', () => checkTriggeredAlerts(false));
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement !== el.searchInput) {
+    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
       e.preventDefault();
       el.searchInput.focus();
     } else if (e.key === 'Escape') {
@@ -707,6 +1198,7 @@ async function init() {
   }
 
   renderSectorNav();
+  await Promise.all([loadPortfolio(), loadAlerts()]);
   await loadStocks({ category: 'popular' });
 }
 

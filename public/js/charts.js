@@ -1,4 +1,16 @@
 let activeChartInstance = null;
+let allocationChartInstance = null;
+
+const ALLOCATION_PALETTE = [
+  '#4f46e5',
+  '#0ea5e9',
+  '#10b981',
+  '#f59e0b',
+  '#ec4899',
+  '#8b5cf6',
+  '#14b8a6',
+  '#f43f5e'
+];
 
 /**
  * Render a smooth inline SVG sparkline for stock cards.
@@ -132,6 +144,66 @@ export function renderDetailChart(canvas, series, isGain, range) {
       }
     }
   });
+}
+
+/**
+ * Render portfolio allocation doughnut chart using Chart.js.
+ */
+export function renderAllocationChart(canvas, positions) {
+  if (allocationChartInstance) {
+    allocationChartInstance.destroy();
+    allocationChartInstance = null;
+  }
+
+  if (typeof window.Chart !== 'function' || !canvas || !positions || positions.length === 0) {
+    return [];
+  }
+
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const colors = positions.map((_, i) => ALLOCATION_PALETTE[i % ALLOCATION_PALETTE.length]);
+
+  allocationChartInstance = new window.Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: positions.map((p) => p.ticker),
+      datasets: [
+        {
+          data: positions.map((p) => p.marketValue),
+          backgroundColor: colors,
+          borderColor: isDark ? '#0f172a' : '#ffffff',
+          borderWidth: 2.5,
+          hoverOffset: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '66%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isDark ? '#1e293b' : '#0f172a',
+          titleColor: '#f8fafc',
+          bodyColor: '#f8fafc',
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            label: (ctx) => {
+              const pos = positions[ctx.dataIndex];
+              return ` $${pos.marketValue.toLocaleString()} (${pos.allocationPercent.toFixed(1)}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  return positions.map((p, i) => ({
+    ticker: p.ticker,
+    allocationPercent: p.allocationPercent,
+    color: colors[i]
+  }));
 }
 
 export function destroyActiveChart() {
