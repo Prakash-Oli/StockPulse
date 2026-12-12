@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="StockPulse — Real-time stock market intelligence dashboard with sector filtering, sparklines, intraday charts, and side-by-side comparisons." />
+  <title>StockPulse — Real-Time Market Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner container">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 20 9 4 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">StockPulse</span>
+            <span id="modeBadge" class="status-pill status-demo" title="Active data source mode">
+              <span class="status-dot"></span>
+              <span id="modeBadgeText">DEMO MODE</span>
+            </span>
+          </div>
+          <p class="brand-subtitle">Real-time market intelligence &amp; watchlist workspace</p>
+        </div>
+      </div>
+
+      <div class="search-wrapper">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search tickers or companies (e.g., AAPL, NVDA, Rocket Lab)..."
+            autocomplete="off"
+            aria-label="Search stocks by ticker or company name"
+          />
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <button type="button" id="searchSubmitBtn" class="btn btn-primary btn-sm">Search</button>
+        </div>
+        <div id="searchDropdown" class="search-dropdown" role="listbox" aria-label="Search suggestions" hidden></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="refreshBtn" class="btn btn-ghost btn-icon" title="Refresh quotes" aria-label="Refresh quotes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+        <button type="button" id="clearCacheBtn" class="btn btn-ghost" title="Clear server response cache">
+          Clear Cache
+        </button>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon" title="Toggle dark/light theme" aria-label="Toggle dark/light theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Market Summary Strip -->
+    <section class="summary-strip" aria-label="Market overview metrics">
+      <article class="summary-card">
+        <span class="summary-label">Tracked Assets</span>
+        <strong class="summary-value mono" id="metricCount">—</strong>
+        <span class="summary-sub" id="metricSource">Loading feed...</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Breadth</span>
+        <strong class="summary-value mono" id="metricBreadth">—</strong>
+        <span class="summary-sub">Advancers vs. Decliners</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Avg Session Move</span>
+        <strong class="summary-value mono" id="metricAvgMove">—</strong>
+        <span class="summary-sub">Equal-weighted average</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Volatility Alerts</span>
+        <strong class="summary-value mono" id="metricVolatility">—</strong>
+        <span class="summary-sub">Moves &ge; 5.00%</span>
+      </article>
+    </section>
+
+    <!-- Filter & Compare Toolbar -->
+    <section class="toolbar" aria-label="Sector filters and view options">
+      <nav id="sectorNav" class="sector-pills" role="navigation" aria-label="Stock sector filters"></nav>
+
+      <div class="toolbar-right">
+        <label class="sort-control" for="sortSelect">
+          <span class="sort-label">Sort</span>
+          <select id="sortSelect" aria-label="Sort stocks">
+            <option value="default">Featured</option>
+            <option value="gainers">Top Gainers</option>
+            <option value="losers">Top Losers</option>
+            <option value="volume">Highest Volume</option>
+            <option value="priceDesc">Price: High &rarr; Low</option>
+          </select>
+        </label>
+
+        <button type="button" id="compareBtn" class="btn btn-compare" disabled>
+          <span>Compare Selected</span>
+          <span class="compare-count mono" id="compareCount">0/2</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Loading Indicator -->
+    <section id="loadingState" class="loading-banner" aria-live="polite" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <span>Fetching market telemetry...</span>
+    </section>
+
+    <!-- Stock Grid -->
+    <section id="stocksGrid" class="stocks-grid" role="region" aria-label="Stock quotes"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-name-sm">StockPulse</span>
+        <span class="footer-sep">&bull;</span>
+        <span>Node.js + Express + Chart.js</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://www.stockdata.org/documentation" target="_blank" rel="noopener noreferrer">StockData.org API</a>
+        <a href="https://github.com/Prakash-Oli/StockPulse" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Chart Modal -->
+  <div id="chartModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle" hidden>
+    <div class="modal-panel modal-chart">
+      <button type="button" id="closeChartModal" class="modal-close" aria-label="Close chart modal">&times;</button>
+      <div id="chartModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Comparison Modal -->
+  <div id="compareModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle" hidden>
+    <div class="modal-panel modal-compare">
+      <button type="button" id="closeCompareModal" class="modal-close" aria-label="Close comparison modal">&times;</button>
+      <div id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

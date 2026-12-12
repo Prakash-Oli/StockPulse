@@ -1,91 +1,29 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/StockPulse-Real--Time%20Stock%20Insights-667eea?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="StockPulse Banner"/>
+  <img src="https://img.shields.io/badge/StockPulse-Market%20Intelligence-4f46e5?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="StockPulse Banner"/>
 </p>
 
 <h1 align="center">📈 StockPulse</h1>
 
 <p align="center">
-  <strong>A sleek, real-time stock dashboard for tracking market movers, comparing opportunities, and managing your watchlist.</strong>
+  <strong>A modern Node.js &amp; Express stock intelligence workspace for tracking market movers, intraday charts, side-by-side comparisons, and persistent watchlists.</strong>
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> •
-  <a href="#demo">Demo</a> •
-  <a href="#tech-stack">Tech Stack</a> •
-  <a href="#getting-started">Getting Started</a> •
-  <a href="#api-configuration">API Setup</a> •
-  <a href="#license">License</a>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript"/>
-  <img src="https://img.shields.io/badge/Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white" alt="Chart.js"/>
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white" alt="CSS3"/>
-  <img src="https://img.shields.io/badge/StockData.org-API-10B981?style=flat-square" alt="StockData API"/>
+  <img src="https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js"/>
+  <img src="https://img.shields.io/badge/Express-4.x-000000?style=flat-square&logo=express&logoColor=white" alt="Express"/>
+  <img src="https://img.shields.io/badge/Chart.js-4.4-FF6384?style=flat-square&logo=chartdotjs&logoColor=white" alt="Chart.js"/>
+  <img src="https://img.shields.io/badge/Tests-node%3Atest-10B981?style=flat-square" alt="node:test"/>
 </p>
 
 ---
 
-## ✨ Features
+## ✨ Highlights
 
-| Feature | Description |
-|---------|-------------|
-| 📊 **Real-Time Quotes** | Live stock prices with day change, high/low, and volume data |
-| 🏷️ **Sector Filtering** | Browse stocks by Technology, Finance, Motor, Space, and Energy sectors |
-| ⭐ **Persistent Watchlist** | Save your favorite stocks locally — they persist across sessions |
-| 🔥 **Volatility Alerts** | Stocks with ≥5% daily swings are highlighted automatically |
-| 📉 **Intraday Charts** | Click any stock card to view a beautiful Chart.js price chart |
-| ⚖️ **Side-by-Side Compare** | Select two stocks and compare key metrics in a modal |
-| 🌙 **Dark / Light Mode** | Toggle between themes with one click — preference saved locally |
-| ⚡ **Smart Caching** | API responses cached for 5 minutes to reduce redundant calls |
-| 📱 **Fully Responsive** | Looks great on desktop, tablet, and mobile devices |
-
----
-
-## 🎬 Demo
-
-> **Demo Mode Included!**  
-> The app ships with built-in demo data so you can explore all features without an API key.
-
-### Live Preview
-
-Simply open `src/index.html` in your browser — no build step required.
-
-### Screenshots
-
-<details>
-<summary>📸 Click to expand</summary>
-
-**Light Mode**
-```
-┌─────────────────────────────────────────────────────────┐
-│  StockPulse – Real-Time Stock Insights                  │
-│  ─────────────────────────────────────────────────────  │
-│  [Search: AAPL, TSLA...]  [🔍 Search]  [🌙]             │
-│  [All] [Technology] [Finance] [Motor] [Space] [Energy]  │
-│                                                         │
-│  ┌─────────┐  ┌─────────┐  ┌─────────┐                 │
-│  │ AAPL 📈 │  │ TSLA 📉 │  │ MSFT 📈 │                 │
-│  │ $225.10 │  │ $248.42 │  │ $378.85 │                 │
-│  │ +2.34   │  │ -5.23   │  │ +3.21   │                 │
-│  └─────────┘  └─────────┘  └─────────┘                 │
-└─────────────────────────────────────────────────────────┘
-```
-
-</details>
-
----
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose |
-|------------|---------|
-| **HTML5** | Semantic structure with accessibility attributes |
-| **CSS3** | CSS Variables, Grid, Flexbox, keyframe animations |
-| **Vanilla JavaScript** | No frameworks — pure ES6+ with async/await |
-| **Chart.js** | Beautiful, responsive intraday price charts |
-| **localStorage** | Persist watchlist and theme preference |
-| **StockData.org API** | Real-time market data (free tier available) |
+- **Secure Node.js API Proxy** — Keeps `STOCKDATA_API_KEY` on the server (`server/services/stockService.js`), never exposing credentials to browser code.
+- **Built-In Demo Mode** — Runs out of the box with 32 curated stocks across 6 sectors (*Technology, Finance, Automotive, Space & Aero, Energy, Healthcare*) and deterministic intraday OHLCV series.
+- **Server-Side TTL Caching** — In-memory `TTLCache` (5-minute default) reduces upstream API calls and tracks hit/miss telemetry.
+- **Refined Financial UI** — Clean slate & midnight obsidian themes, tabular numerals, inline SVG sparklines, day-range progress meters, live search suggestions (`/` shortcut), Chart.js timeframe modals (`1D / 1W / 1M`), side-by-side stock comparison, and non-blocking toast notifications.
+- **Zero-Dependency Test Suite** — Fast unit and HTTP integration tests powered by Node's native `node:test` runner.
 
 ---
 
@@ -93,112 +31,99 @@ Simply open `src/index.html` in your browser — no build step required.
 
 ### Prerequisites
 
-- A modern web browser (Chrome, Firefox, Edge, Safari)
-- *(Optional)* A free API key from [StockData.org](https://www.stockdata.org/)
+- **Node.js 20+**
 
-### Installation
+### Installation & Run
 
-1. **Clone the repository**
+```bash
+git clone https://github.com/Prakash-Oli/StockPulse.git
+cd StockPulse
+npm install
+npm start
+```
+
+Open **http://localhost:3000** in your browser.
+
+For development with automatic file watching:
+
+```bash
+npm run dev
+```
+
+### Live Market Data (Optional)
+
+1. Copy `.env.example` to `.env`:
    ```bash
-   git clone https://github.com/Prakash-Oli/StockPulse.git
-   cd StockPulse
+   cp .env.example .env
    ```
-
-2. **Open in browser**
-   ```bash
-   # On Windows
-   start src/index.html
-
-   # On macOS
-   open src/index.html
-
-   # On Linux
-   xdg-open src/index.html
+2. Set your free API token from [StockData.org](https://www.stockdata.org/):
+   ```env
+   PORT=3000
+   STOCKDATA_API_KEY=your_stockdata_api_key
+   CACHE_TTL_MS=300000
    ```
-
-3. **Explore!**  
-   The app runs in **demo mode** by default with sample stock data.
+3. Restart the server — the header status pill automatically switches from **DEMO MODE** to **LIVE FEED**.
 
 ---
 
-## 🔑 API Configuration
+## 🔌 REST API Endpoints
 
-To fetch **live market data**, obtain a free API key:
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/health` | Service health, active mode (`demo`/`live`), uptime, and cache stats |
+| `GET` | `/api/sectors` | Curated sector list and symbol counts |
+| `GET` | `/api/stocks?category=popular` | Fetch quotes by sector or `?symbols=AAPL,NVDA` (`?refresh=true` bypasses cache) |
+| `GET` | `/api/stocks/search?q=apple` | Search stocks by ticker, company name, or sector |
+| `GET` | `/api/stocks/:ticker/intraday?range=1D` | OHLCV time series for `1D`, `1W`, or `1M` |
+| `POST` | `/api/cache/clear` | Clear server-side response cache |
 
-1. Sign up at [stockdata.org](https://www.stockdata.org/)
-2. Copy your API token
-3. Open `src/script.js` and replace:
-   ```javascript
-   const API_KEY = 'demo-key-here';
-   ```
-   with:
-   ```javascript
-   const API_KEY = 'your-actual-api-key';
-   ```
+---
 
-> ⚠️ **Note:** The free tier allows **100 requests/day**. Caching is enabled to minimize API calls.
+## 🧪 Running Tests
+
+```bash
+npm test
+```
+
+Runs unit tests (`TTLCache`, `stockService`) and end-to-end HTTP tests against the Express app.
 
 ---
 
 ## 📁 Project Structure
 
-```
+```text
 StockPulse/
-├── src/            # Core source files (HTML, CSS, JS)
-│   ├── index.html  # Main HTML structure
-│   ├── style.css   # All styling (light/dark themes, animations)
-│   └── script.js   # Application logic, API calls, DOM manipulation
-├── .gitignore      # Git config exclusions
-└── README.md       # You are here!
-```
-
----
-
-## 🎨 Customization
-
-### Add New Stock Categories
-
-Edit the `stockGroup` object in `src/script.js`:
-
-```javascript
-const stockGroup = {
-    popular: 'AAPL,TSLA,MSFT,GOOGL,AMZN',
-    Technology: 'AAPL,MSFT,GOOGL,TSLA',
-    Finance: 'JPM,GS,V,MA,BAC',
-    // Add your own:
-    Healthcare: 'JNJ,PFE,UNH,ABBV,MRK'
-};
-```
-
-### Modify Color Scheme
-
-Update CSS variables in `src/style.css`:
-
-```css
-:root {
-    --accent: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    /* Change to your brand colors */
-}
+├── api/
+│   └── index.js                 # Vercel serverless adapter
+├── public/
+│   ├── index.html               # Semantic dashboard shell
+│   ├── styles/main.css          # Light & dark design system
+│   └── js/
+│       ├── api.js               # REST client for /api/*
+│       ├── app.js               # State, rendering, modals, keyboard shortcuts
+│       ├── charts.js            # SVG sparklines & Chart.js lifecycle manager
+│       └── storage.js           # Safe localStorage watchlist & theme persistence
+├── server/
+│   ├── index.js                 # HTTP server entrypoint & graceful shutdown
+│   ├── app.js                   # Express app factory & security headers
+│   ├── config.js                # Environment loader & validation
+│   ├── data/demoStocks.js       # Sector catalog, quotes, and OHLCV generator
+│   ├── middleware/errorHandler.js
+│   ├── routes/api.js            # REST API router
+│   └── services/
+│       ├── cache.js             # In-memory TTL cache
+│       └── stockService.js      # Market data normalization, caching, and proxy
+├── tests/
+│   ├── api.test.js              # Express HTTP integration tests
+│   ├── cache.test.js            # TTLCache unit tests
+│   └── stockService.test.js     # Stock service unit tests
+├── .env.example
+├── package.json
+└── vercel.json
 ```
 
 ---
 
 ## 📄 License
 
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-<p align="center">
-  <sub>Built with ❤️ by <a href="https://github.com/Prakash-Oli">Prakash Oli</a></sub>
-</p>
-
-<p align="center">
-  <a href="https://www.stockdata.org/documentation">
-    <img src="https://img.shields.io/badge/Powered%20by-StockData.org-667eea?style=flat-square" alt="Powered by StockData.org"/>
-  </a>
-</p>
- 
-<!-- Codebase audited and verified for API security --> 
- 
-<!-- Ready for public release --> 
+Open source under the [MIT License](LICENSE). Built by [Prakash Oli](https://github.com/Prakash-Oli).

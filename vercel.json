@@ -1,8 +1,7 @@
 {
+  "version": 2,
   "rewrites": [
-    { "source": "/", "destination": "/src/index.html" },
-    { "source": "/style.css", "destination": "/src/style.css" },
-    { "source": "/script.js", "destination": "/src/script.js" },
-    { "source": "/(.*)", "destination": "/src/$1" }
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/(.*)", "destination": "/public/$1" }
   ]
 }

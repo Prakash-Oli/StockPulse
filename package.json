@@ -1,0 +1,34 @@
+{
+  "name": "stockpulse",
+  "version": "2.0.0",
+  "description": "A sleek, real-time Node.js stock intelligence dashboard for tracking market movers, comparing opportunities, and managing watchlists.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Prakash-Oli/StockPulse.git"
+  },
+  "keywords": [
+    "stocks",
+    "finance",
+    "dashboard",
+    "nodejs",
+    "express",
+    "chartjs",
+    "market-data"
+  ],
+  "author": "Prakash Oli",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
